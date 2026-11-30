@@ -12,6 +12,8 @@ export const koeln = {
     partOneOn: '✓ Starting with Part I. Tap for Part II.',
   },
   marquee: ['★ HE IS RISEN ★', 'WE APOLOGISE FOR THE DELAY'],
+  // The first ticker runs until the sheet drops, so it can't give Köln away.
+  teaser: '✦ RESURRECTION DELAYED ✦ SIGNAL FAILURE AT PONTIUS PILATE ✦ BITTE WARTEN ✦ PATIENTIA VIRTUS EST ✦ PREGO ATTENDERE ',
   ticker: '✦ RESURREXIT ✦ COLONIA ✦ ET KÜTT WIE ET KÜTT ✦ BUON VIAGGIO SILVIO ✦ WASSER ZU KÖLSCH ✦ SIGNAL FAILURE AT PONTIUS PILATE ',
 
   overdue: 'RESURRECTION IN',
@@ -28,7 +30,8 @@ export const koeln = {
   before: [
     { who: F, text: 'So. Ihr Wunder ist fertig.', sub: 'Please mind the dust.' },
     { who: J, text: 'You kept it under a sheet this whole time?', sub: 'People did the same with me.' },
-    { who: F, text: 'Achtung! Gerüst fällt!', speed: 26, linger: 500 },
+    { who: F, text: 'Ziehen Sie mal hier, Silvio.', sub: 'Pull the sheet. GENTLY. We have all seen your work.', choices: [{ id: 'pull', label: 'Pull (gently)' }] },
+    { who: F, text: 'GENTLY, hab ich ge—', cut: true, speed: 26 },
   ],
   dom: 'KÖLNER DOM',
   domYears: 632,
@@ -41,15 +44,15 @@ export const koeln = {
   ],
 
   kings: [
-    { who: J, text: 'But you know what? Köln is perfect.', sub: 'On MY birthday, three kings brought presents.' },
+    { who: J, text: 'But you know what? I have family friends here.', sub: 'On MY birthday, three kings brought presents.' },
     { who: J, text: 'Guess where they live now, Silvio.', sub: 'In the Dom. In a golden box. I’m not making this up.', crowns: true },
-    { who: J, text: 'So that’s where birthday presents end up.', sub: 'Gold, frankincense, myrrh… and yours.' },
+    { who: J, text: 'So that’s where birthday presents end up.', sub: 'Gold, frankincense, myrrh. Speaking of which…' },
   ],
 
   reveal: 'COLONIA!',
   present: [
-    { who: J, text: 'Ready? Ecce donum!', sub: 'No lungs required this time.', mood: 'gift' },
-    { who: J, text: 'Your present is waiting in Köln.', sub: 'Buon compleanno, Silvio. You’re going to Germany.', open: true },
+    { who: J, text: 'Ecce donum! Go on, open it.', sub: 'With your hands. No lungs this time.', mood: 'gift', choices: [{ id: 'open', label: 'Open the box' }] },
+    { who: J, text: 'Your present is waiting in Köln.', sub: 'Buon compleanno, Silvio. Follow the Rhine north. Don’t walk on it, that’s my move.', open: true },
     { who: J, text: 'What is it? I can’t tell you.', sub: 'Seal of confession. I said you would have loved it. Now you will.' },
   ],
 
@@ -60,7 +63,7 @@ export const koeln = {
       id: 'jan',
       from: '2027-01-30',
       to: '2027-01-31',
-      label: '30.–31. January',
+      label: '30–31 January',
       note: 'The quiet one',
       full: '30–31 January 2027',
       stamp: ['30.–31.', 'JANUAR'],
@@ -75,7 +78,7 @@ export const koeln = {
       id: 'feb',
       from: '2027-02-06',
       to: '2027-02-07',
-      label: '06.–07. February',
+      label: '6–7 February',
       note: 'The Karneval one',
       full: '6–7 February 2027',
       stamp: ['06.–07.', 'FEBRUAR'],

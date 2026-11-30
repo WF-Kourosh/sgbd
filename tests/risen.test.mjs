@@ -18,10 +18,14 @@ function fakeDirector(...picks) {
     said: () => log.filter(([name]) => name === 'say').map(([, line]) => line),
     delivered: () => log.filter(([name]) => name === 'deliver').map(([, weekend]) => weekend.id),
     at: (name, arg) => log.findIndex(([n, a]) => n === name && a === arg),
-    scene: record('scene'), flag: record('flag'), cue: record('cue'), banner: record('banner'), dress: record('dress'),
+    scene: record('scene'), flag: record('flag'), cue: record('cue'), banner: record('banner'), dress: record('dress'), sign: record('sign'), ticker: record('ticker'),
     announce: record('announce'), score: record('score'), lives: record('lives'), quiet: record('quiet'), delay: record('delay'),
     async wait(ms) { log.push(['wait', ms]); },
-    async say(line, options) { log.push(['say', line]); return options?.choices ? queue.shift() : undefined; },
+    async say(line, options) {
+      log.push(['say', line, options?.choices]);
+      // Only the candles are a real choice; the sheet and the box have one button.
+      return options?.choices?.length > 1 ? queue.shift() : options?.choices?.[0].id;
+    },
     async deliver(weekend) { log.push(['deliver', weekend]); return queue.length ? 'switch' : undefined; },
   };
 }
@@ -48,7 +52,8 @@ test('nobody talks about the cathedral before the sheet drops', async () => {
   await risen(d, copy);
   const unveiled = d.at('flag', 'unveiled');
   const early = d.log.slice(0, unveiled).filter(([n]) => n === 'say').map(([, l]) => `${l.text} ${l.sub ?? ''}`).join(' ');
-  assert.doesNotMatch(early, /dom\b|cathedral|köln|cologne/i);
+  assert.doesNotMatch(`${early} ${k.teaser}`, /dom\b|cathedral|köln|cologne|colonia|kölsch/i);
+  assert.ok(d.at('ticker', k.ticker) > unveiled, 'the ticker keeps the secret too');
 });
 
 test('each candle delivers its own weekend, with its own reaction', async () => {
@@ -78,7 +83,7 @@ test('both weekends run from a Saturday to a Sunday, and the labels match the da
     assert.equal(new Date(`${from}T12:00Z`).getUTCDay(), 6);
     assert.equal(new Date(`${to}T12:00Z`).getUTCDay(), 0);
     const [a, b] = [from, to].map(date => date.slice(-2));
-    assert.ok(label.startsWith(`${a}.–${b}.`));
+    assert.ok(label.startsWith(`${Number(a)}–${Number(b)} `) && full.startsWith(label));
     assert.equal(stamp[0], `${a}.–${b}.`);
     assert.ok(full.startsWith(`${Number(a)}–${Number(b)} `) && full.endsWith('2027'));
   }
@@ -93,6 +98,33 @@ test('the prayer names the chosen weekend and survives the trip to WhatsApp', ()
     assert.equal(url.host, 'wa.me');
     assert.equal(url.pathname, '/', 'no phone number in the link');
     assert.equal(url.searchParams.get('text'), text);
+  }
+});
+
+test('Silvio pulls the sheet and opens the box himself', async () => {
+  const d = fakeDirector('jan');
+  await risen(d, copy);
+  const asked = d.log.findIndex(([n, , choices]) => n === 'say' && choices?.[0].id === 'pull');
+  const opened = d.log.findIndex(([n, , choices]) => n === 'say' && choices?.[0].id === 'open');
+  assert.ok(asked !== -1 && asked < d.at('flag', 'unveiled'));
+  assert.ok(opened !== -1 && opened < d.at('flag', 'gift-open'));
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const id of ['pull', 'open', ...k.weekends.map(w => w.id)]) assert.ok(html.includes(`data-tap="${id}"`), id);
+});
+
+test('the sign says he is risen only once he is', async () => {
+  const d = fakeDirector('jan');
+  await risen(d, copy);
+  assert.ok(d.at('sign', k.marquee) > d.log.findIndex(([n, f, on]) => n === 'flag' && f === 'dead' && on === false));
+});
+
+test('the dates in the page match koeln.mjs', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const [, noscript] = html.match(/<noscript>(.*?)<\/noscript>/s);
+  for (const { id, stamp, label, full } of k.weekends) {
+    assert.ok(noscript.includes(label) && noscript.includes(full.slice(-4)), label);
+    const [, tags] = html.match(new RegExp(`data-weekend="${id}"(.*?)</text>\\s*</g>`, 's'));
+    for (const text of stamp) assert.ok(`${tags}</text>`.includes(`>${text}</text>`), text);
   }
 });
 

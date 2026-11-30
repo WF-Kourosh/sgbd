@@ -39,6 +39,11 @@ $('high-scores').replaceChildren(...copy.workOrder.highScores.map(({ name, feat,
   return row;
 }));
 
+// The candles wear the dates from koeln.mjs.
+for (const { id, stamp } of copy.koeln.weekends) {
+  document.querySelectorAll(`.votive[data-weekend='${id}'] text`).forEach((el, i) => { el.textContent = stamp[i]; });
+}
+
 const sound = new TheatreSound();
 const mic = new Mic();
 const params = new URLSearchParams(location.search);
@@ -76,7 +81,9 @@ $('part-toggle').addEventListener('click', event => {
   event.currentTarget.textContent = part === 1 ? boot.partOneOn : boot.partOne;
   $('boot-badge').textContent = part === 1 ? copy.boot.badge : boot.badge;
   $('boot-each').textContent = part === 1 ? copy.boot.each : boot.each;
+  director.ticker(part === 1 ? undefined : copy.koeln.teaser);
 });
+director.ticker(copy.koeln.teaser);
 
 withSound.addEventListener('click', () => start(true));
 quietly.addEventListener('click', () => start(false));

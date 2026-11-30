@@ -35,7 +35,7 @@ export class Director {
       cake: $('cake'), debug: $('debug'), stage: document.querySelector('.stage'),
       halo: document.querySelector('.jesus .halo'), night: document.querySelector('.night'),
       fiat: $('fiat-button'), replay: $('replay-button'), ufo: document.querySelector('.ufo'),
-      marquee: [$('marquee-title'), $('marquee-sub')], ticker: $('ticker'), delays: $('delays'), rack: $('rack'),
+      marquee: [$('marquee-title'), $('marquee-sub')], ticker: $('ticker'), delays: $('delays'), set: $('set'),
       stampDays: $('stamp-days'), stampMonth: $('stamp-month'), prayer: $('prayer-text'), send: $('send-prayer'),
       sent: $('sent'), copyPrayer: $('copy-prayer'), switch: $('switch-candle'),
     };
@@ -143,20 +143,22 @@ export class Director {
   after(ms, fn) {
     const at = this.time + ms;
     const stop = this.task(() => { if (this.time >= at) { stop(); fn(); } });
+    return stop;
   }
 
   // ---------- Stage ----------
 
   scene(name) { this.body.dataset.scene = name; }
   flag(name, on = true) { this.body.classList.toggle(name, on); }
-  // Part II keeps the theatre but changes the sign, the ticker and what stands on stage.
+  // Part II keeps the theatre and changes what stands on stage. The sign only changes once he has risen.
   dress(part) {
     const two = part === 'two';
-    const { marquee, ticker } = this.copy.koeln;
     this.flag('part-two', two);
-    this.el.marquee.forEach((el, i) => { el.textContent = two ? marquee[i] : el.dataset.one; });
-    this.el.ticker.textContent = two ? ticker.repeat(2) : this.el.ticker.dataset.one;
+    this.sign(this.el.marquee.map(el => el.dataset.one));
+    this.ticker(two ? this.copy.koeln.teaser : undefined);
   }
+  sign(lines) { this.el.marquee.forEach((el, i) => { el.textContent = lines[i]; }); }
+  ticker(text) { this.el.ticker.textContent = text ? text.repeat(2) : this.el.ticker.dataset.one; }
   candles(state) { this.body.dataset.candles = state; }
   cue(name) {
     // Our own sounds would be heard by the open microphone (echo cancellation is off).
@@ -255,6 +257,7 @@ export class Director {
     const typing = this.show(line);
     const { promise, waiter } = this.pending();
     if (choices) {
+      typing.choices = choices;
       const render = () => {
         const buttons = choices.map(choice => {
           const button = document.createElement('button');
@@ -543,7 +546,7 @@ export class Director {
     el.sent.textContent = '';
     this.announce(card.heading);
     this.cue('coin');
-    this.after(1400, () => el.send.focus({ preventScroll: true }));
+    const stopFocus = this.after(1400, () => el.send.focus({ preventScroll: true }));
     const { promise, waiter } = this.pending();
     const onSend = () => { el.sent.textContent = card.sending; this.cue('bells'); };
     const onCopy = async () => {
@@ -557,6 +560,7 @@ export class Director {
     el.copyPrayer.addEventListener('click', onCopy);
     el.switch.addEventListener('click', onSwitch);
     const cleanup = () => {
+      stopFocus();
       el.send.removeEventListener('click', onSend);
       el.copyPrayer.removeEventListener('click', onCopy);
       el.switch.removeEventListener('click', onSwitch);
@@ -577,11 +581,11 @@ export class Director {
   }
 
   bind() {
-    const { dialogue, hold, cake, progress, rack, choices } = this.el;
-    // The candles on stage do the same as the buttons under them.
-    rack.addEventListener('click', event => {
-      const id = event.target.closest('.votive')?.dataset.weekend;
-      if (!id || this.body.dataset.scene !== 'choice') return;
+    const { dialogue, hold, cake, progress, set, choices } = this.el;
+    // The sheet, the box and the candles on stage do the same as the buttons under them.
+    set.addEventListener('click', event => {
+      const id = event.target.closest('[data-tap]')?.dataset.tap;
+      if (!this.typing?.choices?.some(choice => choice.id === id)) return;
       const button = choices.querySelector(`[data-id="${id}"]`);
       if (button) button.click();
       else this.advance();

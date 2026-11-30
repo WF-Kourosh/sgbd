@@ -1,6 +1,9 @@
 // Part II: he is risen, the present is in Köln, and Silvio picks the weekend.
 // Like story.mjs, this only talks to a director, so tests can run it with a fake one.
-// It waits for Silvio twice: at the candles and at the coaster.
+// It waits for Silvio at the sheet, the box, the candles and the coaster.
+
+// A line with choices waits for a tap. The rest move on by themselves.
+const speak = (d, line) => d.say(line, line.choices && { choices: line.choices });
 
 export async function risen(d, c) {
   const k = c.koeln;
@@ -40,6 +43,7 @@ export async function rise(d, k) {
   d.flag('dead', false);
   d.flag('buried', false);
   d.lives(3);
+  d.sign(k.marquee);
   d.banner(k.risen);
   d.cue('victory');
   d.announce(k.announcements.risen);
@@ -52,9 +56,10 @@ export async function dom(d, k) {
   d.flag('crew');
   d.cue('steps');
   await d.wait(1500);
-  for (const line of k.before) await d.say(line);
+  for (const line of k.before) await speak(d, line);
   d.quiet();
   d.flag('unveiled');
+  d.ticker(k.ticker);
   d.cue('crash');
   await d.wait(1300);
   d.banner(k.dom);
@@ -85,7 +90,7 @@ export async function present(d, k) {
       d.cue('victory');
       d.banner(k.reveal);
     }
-    await d.say(line);
+    await speak(d, line);
   }
 }
 

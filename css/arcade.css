@@ -408,15 +408,19 @@ button:disabled { cursor: default; }
 .unveiled[data-scene='dom'] .dust { opacity: .7; }
 
 .part-two .worker { transition: right 1.4s linear; }
+/* He walks on for the Dom and walks off again for the kings. */
+:is([data-scene='dom'], [data-scene='kings']).part-two .worker svg { animation: walk-bob .35s ease-in-out 4; }
+:is([data-scene='dom'], [data-scene='kings']).part-two .worker-leg-left { animation: step .35s ease-in-out 4; transform-box: fill-box; transform-origin: 50% 0; }
+:is([data-scene='dom'], [data-scene='kings']).part-two .worker-leg-right { animation: step .35s ease-in-out 4 reverse; transform-box: fill-box; transform-origin: 50% 0; }
 .part-two.crew .worker { right: max(1cqw, calc(50% - var(--jw) * 1.3)); }
 .part-two .jesus { transition: translate 1.1s cubic-bezier(.6, 0, .4, 1), rotate 1.1s; }
 .part-two.crew .jesus { translate: -66% 0; }
 .part-two .table { width: calc(var(--jw) * 1.6); }
-.part-two:not(.buried) .gift { left: calc(50% + var(--jw) * .48); }
+.part-two .gift { left: calc(50% + var(--jw) * .48); }
 /* The sign goes up into the flies, so nothing hides the spires. */
 [data-scene='dom'] .marquee, .unveiled .marquee { transform: translateY(-60cqh); }
 
-.crowns { left: 50%; top: 24cqh; width: min(46cqw, 34cqh); translate: -50% 0; opacity: 0; transform: translateY(-40cqh); }
+.crowns { z-index: 2; left: 50%; top: 18cqh; width: min(46cqw, 34cqh); translate: -50% 0; opacity: 0; transform: translateY(-40cqh); }
 .crowns svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 0 12px #ffe83a); }
 [data-scene='kings'].crowned .crowns { opacity: 1; transform: none; transition: opacity .3s, transform .8s cubic-bezier(.3, 1.5, .5, 1); }
 
@@ -435,6 +439,11 @@ button:disabled { cursor: default; }
 .votive-glow { opacity: 0; transition: opacity .5s; }
 .lit-jan .votive[data-weekend='jan'] .votive-flame, .lit-feb .votive[data-weekend='feb'] .votive-flame { transform: none; opacity: 1; }
 .lit-jan .votive[data-weekend='jan'] .votive-glow, .lit-feb .votive[data-weekend='feb'] .votive-glow { opacity: 1; }
+/* Taps go through the actors to whatever Silvio is meant to pull, open or light. */
+.part-two :is(.jesus, .worker, .table, .dom, .crowns, .kranz, .marquee, .bunting, .dust) { pointer-events: none; }
+/* Two weekends, same weight: neither should look like the way out. */
+[data-scene='choice'] .choice { background: var(--yellow); border-color: #fff5ad; }
+.part-two:has(.choice[data-id='pull']) .shroud, .part-two:has(.choice[data-id='open']) .gift { cursor: pointer; }
 .choice small { display: block; margin-top: 3px; font-size: 11px; font-weight: 700; text-transform: none; }
 
 .kranz { left: calc(50% - var(--jw) * .8); bottom: calc(var(--table-top) - var(--jw) * .02); width: calc(var(--jw) * .34); z-index: 2; opacity: 0; transform: translateX(-60cqw); transition: transform .7s cubic-bezier(.3, 1.2, .5, 1), opacity .2s; }
@@ -605,6 +614,8 @@ button:disabled { cursor: default; }
   .part-two.rumbling .set, .confetti, .jeck, .delays li, .delivered .coaster, .delivered .progress-bar.full i, .lit-feb.reacting .dom-window { animation: none !important; }
   .part-two :is(.piece, .curtain, .marquee, .shroud, .jesus, .worker, .crowns, .rack, .kranz, .gift-dom, .gift-lid) { transition: opacity .6s !important; }
   .unveiled .shroud { transform: none !important; }
+  .part-two .piece { transform: rotate(var(--r, 0deg)); }
+  .part-two .worker svg, .part-two .worker-leg-left, .part-two .worker-leg-right { animation: none !important; }
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
   @keyframes fade-out { to { opacity: 0; } }
   @keyframes fade-flash { 0%, 100% { opacity: 0; } 15%, 85% { opacity: 1; } }

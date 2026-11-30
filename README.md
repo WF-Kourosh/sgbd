@@ -18,8 +18,8 @@ There is no server. **Send prayer** opens WhatsApp (`wa.me`) with the message wr
 gets it; **Copy prayer** puts the same text on the clipboard. The link has no phone number and the site has no
 email address, because this repository is public. A test keeps it that way.
 
-To change a weekend, edit `weekends` in `js/koeln.mjs`, the two candle tags in `index.html` and the no-JavaScript
-line at the bottom of it.
+To change a weekend, edit `weekends` in `js/koeln.mjs`. The no-JavaScript line at the bottom of `index.html` is
+the only other place; a test fails if the two disagree.
 
 ## Preview locally
 
