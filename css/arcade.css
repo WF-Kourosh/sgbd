@@ -408,10 +408,13 @@ button:disabled { cursor: default; }
 .unveiled[data-scene='dom'] .dust { opacity: .7; }
 
 .part-two .worker { transition: right 1.4s linear; }
-/* He walks on for the Dom and walks off again for the kings. */
+/* He walks on for the Dom and walks off again for the kings. The exit needs its own keyframe names:
+   an animation whose name doesn't change between scenes counts as already finished. */
 :is([data-scene='dom'], [data-scene='kings']).part-two .worker svg { animation: walk-bob .35s ease-in-out 4; }
 :is([data-scene='dom'], [data-scene='kings']).part-two .worker-leg-left { animation: step .35s ease-in-out 4; transform-box: fill-box; transform-origin: 50% 0; }
 :is([data-scene='dom'], [data-scene='kings']).part-two .worker-leg-right { animation: step .35s ease-in-out 4 reverse; transform-box: fill-box; transform-origin: 50% 0; }
+[data-scene='kings'].part-two .worker svg { animation-name: walk-off-bob; }
+[data-scene='kings'].part-two :is(.worker-leg-left, .worker-leg-right) { animation-name: walk-off-step; }
 .part-two.crew .worker { right: max(1cqw, calc(50% - var(--jw) * 1.3)); }
 .part-two .jesus { transition: translate 1.1s cubic-bezier(.6, 0, .4, 1), rotate 1.1s; }
 .part-two.crew .jesus { translate: -66% 0; }
@@ -569,6 +572,8 @@ button:disabled { cursor: default; }
 @keyframes impact { 20% { translate: 0 10px; } 40% { translate: 0 -6px; } 60% { translate: 0 3px; } }
 @keyframes walk-bob { 50% { translate: 0 -2%; } }
 @keyframes step { 50% { rotate: 14deg; } }
+@keyframes walk-off-bob { 50% { translate: 0 -2%; } }
+@keyframes walk-off-step { 50% { rotate: 14deg; } }
 @keyframes hammer { to { rotate: -24deg; } }
 @keyframes beacon { 50% { background: #ffe14a; box-shadow: 0 0 40px 18px #ff8a0088; } }
 @keyframes blink-hint { 50% { opacity: .2; } }
