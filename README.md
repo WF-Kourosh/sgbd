@@ -7,6 +7,20 @@ comes down on him before he can deliver. His last words: the present was ready, 
 loved it. A `CONTINUE?` countdown stalls at **3 DAYS**, the German foreman arrives, and the ending
 is a work order: *Miracle under construction.*
 
+**Part II** picks up from there and is what the site opens on. After 3 German business days he is risen, the
+scaffold drops and Cologne Cathedral is standing behind him: the present is waiting in Köln. Silvio lights
+one of two candles, one per weekend (30.–31.01. or 06.–07.02.2027), gets a beer coaster with his date on it
+and sends his answer as a prayer. Part I is one tap away on the start screen and at the end.
+
+### How the answer gets back
+
+There is no server. **Send prayer** opens WhatsApp (`wa.me`) with the message written and Silvio chooses who
+gets it; **Copy prayer** puts the same text on the clipboard. The link has no phone number and the site has no
+email address, because this repository is public. A test keeps it that way.
+
+To change a weekend, edit `weekends` in `js/koeln.mjs`, the two candle tags in `index.html` and the no-JavaScript
+line at the bottom of it.
+
 ## Preview locally
 
 ```sh
@@ -33,7 +47,10 @@ No build step and no backend. Everything is local: inline SVG characters, CSS sc
 | File | What it does |
 |---|---|
 | `js/copy.mjs` | Every line of dialogue and label (English, Italian, German, Latin). Change jokes here. |
+| `js/koeln.mjs` | The same for Part II, plus the two weekends and the prayer. |
 | `js/story.mjs` | The screenplay, scene by scene. It only talks to a director, so tests can run it. |
+| `js/risen.mjs` | The screenplay of Part II. |
+| `js/prayer.mjs` | Silvio's message and its WhatsApp link. |
 | `js/director.mjs` | Runs the screenplay on the page: one animation-frame clock, typewriter dialogue, input. |
 | `js/blow.mjs` | Candle-blowing math: calibration, adaptive noise floor, breath vs. voice, rounds, failsafe. |
 | `js/mic.mjs` | Microphone access and analysis. Audio is analysed in the tab, never recorded or sent. |
@@ -68,10 +85,11 @@ node --test tests/
 Tests cover the blow math (calibration, sustain gate, voice penalty, adaptive floor, failsafe, tap
 mode pace), the story order (wish before candles, two relights, mic released before the collapse,
 no pause between the last blow and the quake, death before the foreman, countdown stalling at 3,
-lights out before the ending) and sound opt-in.
+lights out before the ending), Part II (each candle delivers its own weekend, the dates are Saturdays and
+Sundays, the WhatsApp link keeps the text and has no number) and sound opt-in.
 
 Paused tabs pause the story. With reduced motion, nothing shakes or flies and the collapse is a fade.
-Without JavaScript, a static "Miracle under construction" page is shown.
+Without JavaScript, a static page names both weekends.
 
 ## GitHub Pages
 

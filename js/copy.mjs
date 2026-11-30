@@ -1,6 +1,8 @@
 // Every word the birthday says lives here, so jokes can change without touching the machinery.
 // English carries the story, Italian is for Silvio, German for the foreman, Latin for the solemn bits.
 
+import { koeln } from './koeln.mjs';
+
 export const config = {
   name: 'Silvio',
   age: 33,
@@ -10,6 +12,11 @@ const J = 'JESUS';
 const F = 'VORARBEITER';
 
 export const copy = {
+  koeln,
+  boot: {
+    badge: '★ SILVIO’S BIRTHDAY SPECIAL ★',
+    each: '33 EACH · ONE CAKE · WHAT COULD GO WRONG',
+  },
   intro: [
     { who: J, text: 'Silvio! Buon compleanno!' },
     { who: J, text: '33 today. Same as me. Great age.', sub: 'Nothing bad ever happens at 33.' },

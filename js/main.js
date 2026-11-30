@@ -64,8 +64,19 @@ async function start(enabled) {
   sound.cue('start');
   $('boot').inert = true;
   body.classList.add('started');
-  director.play();
+  director.play(part);
 }
+
+// The site opens on Part II. Part I is one tap away.
+let part = 2;
+$('part-toggle').addEventListener('click', event => {
+  part = part === 2 ? 1 : 2;
+  const { boot } = copy.koeln;
+  event.currentTarget.setAttribute('aria-pressed', String(part === 1));
+  event.currentTarget.textContent = part === 1 ? boot.partOneOn : boot.partOne;
+  $('boot-badge').textContent = part === 1 ? copy.boot.badge : boot.badge;
+  $('boot-each').textContent = part === 1 ? copy.boot.each : boot.each;
+});
 
 withSound.addEventListener('click', () => start(true));
 quietly.addEventListener('click', () => start(false));
@@ -78,7 +89,10 @@ soundButton.addEventListener('click', async () => {
   } finally { soundButton.disabled = false; }
 });
 
-$('replay-button').addEventListener('click', () => director.play());
+$('replay-button').addEventListener('click', () => director.play(1));
+$('to-part-two').addEventListener('click', () => director.play(2));
+$('replay-two').addEventListener('click', () => director.play(2));
+$('to-part-one').addEventListener('click', () => director.play(1));
 $('fiat-button').addEventListener('click', () => director.fiatLux());
 
 document.addEventListener('visibilitychange', () => {

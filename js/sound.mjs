@@ -51,6 +51,10 @@ export class TheatreSound{
       case'impact':this.noise(1,.9,500);this.tone(80,.7,.35,'triangle',25);break;
       case'hammer':this.noise(.09,.5,1800);this.tone(420,.12,.18,'triangle',170);break;
       case'tape':this.noise(.8,.2,2600);break;
+      case'match':this.noise(.35,.3,4200);this.tone(700,.4,.05,'triangle',1100);break;
+      case'clink':this.tone(2093,.5,.07,'triangle');this.later(()=>this.tone(2637,.6,.06,'triangle'),110);break;
+      case'bells':[196,147,196,131].forEach((hz,i)=>this.later(()=>{this.tone(hz,2.2,.16);this.tone(hz*2.4,1.2,.05);},i*620));break;
+      case'alaaf':[392,392,523,392,659,523].forEach((hz,i)=>this.later(()=>{this.tone(hz,.2,.08,'square');this.tone(hz*1.25,.2,.05,'square');},i*150));break;
       case'lamp':this.tone(660,.3,.1);this.tone(880,.4,.08);break;
     }
   }
