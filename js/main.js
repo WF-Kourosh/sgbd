@@ -39,6 +39,11 @@ $('high-scores').replaceChildren(...copy.workOrder.highScores.map(({ name, feat,
   return row;
 }));
 
+// The candles wear the dates from koeln.mjs.
+for (const { id, stamp } of copy.koeln.weekends) {
+  document.querySelectorAll(`.votive[data-weekend='${id}'] text`).forEach((el, i) => { el.textContent = stamp[i]; });
+}
+
 const sound = new TheatreSound();
 const mic = new Mic();
 const params = new URLSearchParams(location.search);
@@ -64,8 +69,21 @@ async function start(enabled) {
   sound.cue('start');
   $('boot').inert = true;
   body.classList.add('started');
-  director.play();
+  director.play(part);
 }
+
+// The site opens on Part II. Part I is one tap away.
+let part = 2;
+$('part-toggle').addEventListener('click', event => {
+  part = part === 2 ? 1 : 2;
+  const { boot } = copy.koeln;
+  event.currentTarget.setAttribute('aria-pressed', String(part === 1));
+  event.currentTarget.textContent = part === 1 ? boot.partOneOn : boot.partOne;
+  $('boot-badge').textContent = part === 1 ? copy.boot.badge : boot.badge;
+  $('boot-each').textContent = part === 1 ? copy.boot.each : boot.each;
+  director.ticker(part === 1 ? undefined : copy.koeln.teaser);
+});
+director.ticker(copy.koeln.teaser);
 
 withSound.addEventListener('click', () => start(true));
 quietly.addEventListener('click', () => start(false));
@@ -78,7 +96,10 @@ soundButton.addEventListener('click', async () => {
   } finally { soundButton.disabled = false; }
 });
 
-$('replay-button').addEventListener('click', () => director.play());
+$('replay-button').addEventListener('click', () => director.play(1));
+$('to-part-two').addEventListener('click', () => director.play(2));
+$('replay-two').addEventListener('click', () => director.play(2));
+$('to-part-one').addEventListener('click', () => director.play(1));
 $('fiat-button').addEventListener('click', () => director.fiatLux());
 
 document.addEventListener('visibilitychange', () => {

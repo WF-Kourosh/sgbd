@@ -1,6 +1,8 @@
 // Runs the screenplay on the page: one animation-frame clock (so a hidden tab pauses everything),
 // a typewriter dialogue box, and the inputs Silvio uses to wish, blow and insert coins.
 import { BLOW, BreathMeter, TapWind, calibrate } from './blow.mjs';
+import { prayer, whatsapp } from './prayer.mjs';
+import { risen } from './risen.mjs';
 import { story } from './story.mjs';
 
 export class Cancelled extends Error {}
@@ -10,8 +12,10 @@ const $ = id => document.getElementById(id);
 const BUZZ = {
   select: 10, coin: 30, whoosh: 40, stall: 60, nein: [30, 50, 30], hammer: [20, 60, 20, 60, 20],
   shake: [80, 60, 80, 60, 80], crack: [60, 40, 120], crash: 200, impact: 400,
+  match: 25, clink: [15, 60, 15], alaaf: [60, 60, 60, 60, 160],
 };
-const FLAGS = ['eyes-closed', 'wind-1', 'wind-2', 'wind-3', 'buried', 'dead', 'installing', 'stalled', 'coined', 'lights-out', 'lux', 'ufo-pass', 'winking', 'talking', 'blowing', 'holding', 'straining', 'nudge', 'typing', 'finished'];
+const FLAGS = ['eyes-closed', 'wind-1', 'wind-2', 'wind-3', 'buried', 'dead', 'installing', 'stalled', 'coined', 'lights-out', 'lux', 'ufo-pass', 'winking', 'talking', 'blowing', 'holding', 'straining', 'nudge', 'typing', 'finished',
+  'part-two', 'rumbling', 'crew', 'unveiled', 'crowned', 'gift-open', 'racked', 'lit-jan', 'lit-feb', 'reacting', 'delivered'];
 
 export class Director {
   constructor({ sound, mic, copy, debug = false, speed = 1 }) {
@@ -31,7 +35,13 @@ export class Director {
       cake: $('cake'), debug: $('debug'), stage: document.querySelector('.stage'),
       halo: document.querySelector('.jesus .halo'), night: document.querySelector('.night'),
       fiat: $('fiat-button'), replay: $('replay-button'), ufo: document.querySelector('.ufo'),
+      marquee: [$('marquee-title'), $('marquee-sub')], ticker: $('ticker'), delays: $('delays'), set: $('set'),
+      stampDays: $('stamp-days'), stampMonth: $('stamp-month'), prayer: $('prayer-text'), send: $('send-prayer'),
+      sent: $('sent'), copyPrayer: $('copy-prayer'), switch: $('switch-candle'),
     };
+    this.el.ticker.dataset.one = this.el.ticker.textContent;
+    for (const el of this.el.marquee) el.dataset.one = el.textContent;
+    this.part = 1;
     this.epoch = 0;
     this.time = 0;
     this.last = null;
@@ -48,7 +58,9 @@ export class Director {
 
   // ---------- Playback ----------
 
-  play() {
+  // part 1 is the birthday, part 2 is the pickup in Köln.
+  play(part = this.part) {
+    this.part = part;
     this.reset();
     const epoch = this.epoch;
     // Every call from an old run throws, so a replay can't be disturbed by the previous story.
@@ -62,7 +74,7 @@ export class Director {
         };
       },
     });
-    story(d, this.copy).catch(error => { if (!(error instanceof Cancelled)) console.error(error); });
+    (part === 2 ? risen : story)(d, this.copy).catch(error => { if (!(error instanceof Cancelled)) console.error(error); });
   }
 
   cancel() {
@@ -79,6 +91,9 @@ export class Director {
     this.sound.stop();
     FLAGS.forEach(f => this.body.classList.remove(f));
     this.body.dataset.mood = '';
+    this.body.dataset.who = '';
+    this.el.delays.replaceChildren();
+    this.dress('one');
     this.body.dataset.candles = 'lit';
     this.body.style.setProperty('--power', '0');
     this.el.dialogue.hidden = true;
@@ -128,12 +143,22 @@ export class Director {
   after(ms, fn) {
     const at = this.time + ms;
     const stop = this.task(() => { if (this.time >= at) { stop(); fn(); } });
+    return stop;
   }
 
   // ---------- Stage ----------
 
   scene(name) { this.body.dataset.scene = name; }
   flag(name, on = true) { this.body.classList.toggle(name, on); }
+  // Part II keeps the theatre and changes what stands on stage. The sign only changes once he has risen.
+  dress(part) {
+    const two = part === 'two';
+    this.flag('part-two', two);
+    this.sign(this.el.marquee.map(el => el.dataset.one));
+    this.ticker(two ? this.copy.koeln.teaser : undefined);
+  }
+  sign(lines) { this.el.marquee.forEach((el, i) => { el.textContent = lines[i]; }); }
+  ticker(text) { this.el.ticker.textContent = text ? text.repeat(2) : this.el.ticker.dataset.one; }
   candles(state) { this.body.dataset.candles = state; }
   cue(name) {
     // Our own sounds would be heard by the open microphone (echo cancellation is off).
@@ -176,6 +201,7 @@ export class Director {
     const el = this.el;
     el.dialogue.hidden = false;
     el.dialogue.dataset.who = line.who === 'JESUS' ? 'jesus' : 'foreman';
+    this.body.dataset.who = el.dialogue.dataset.who;
     el.speaker.textContent = line.who;
     el.line.textContent = '';
     el.sub.textContent = '';
@@ -231,12 +257,19 @@ export class Director {
     const typing = this.show(line);
     const { promise, waiter } = this.pending();
     if (choices) {
+      typing.choices = choices;
       const render = () => {
         const buttons = choices.map(choice => {
           const button = document.createElement('button');
           button.type = 'button';
           button.className = 'choice';
           button.textContent = choice.label;
+          if (choice.note) {
+            const note = document.createElement('small');
+            note.textContent = choice.note;
+            button.append(note);
+          }
+          button.dataset.id = choice.id;
           button.addEventListener('click', () => { this.cue('select'); waiter.resolve(choice.id); }, { once: true });
           return button;
         });
@@ -489,6 +522,53 @@ export class Director {
     });
   }
 
+  // ---------- Part II ----------
+
+  // Each new waiting time crosses out the one before it.
+  delay(text) {
+    for (const old of this.el.delays.children) old.className = 'struck';
+    const item = document.createElement('li');
+    item.textContent = text;
+    this.el.delays.append(item);
+  }
+
+  // The coaster with his weekend on it. Resolves with 'switch' if he wants the other candle.
+  deliver(weekend) {
+    const el = this.el;
+    const { card, prayer: template } = this.copy.koeln;
+    const text = prayer(weekend, template);
+    this.quiet();
+    this.scene('pickup');
+    this.flag('delivered');
+    [el.stampDays.textContent, el.stampMonth.textContent] = weekend.stamp;
+    el.prayer.textContent = text;
+    el.send.href = whatsapp(text);
+    el.sent.textContent = '';
+    this.announce(card.heading);
+    this.cue('coin');
+    const stopFocus = this.after(1400, () => el.send.focus({ preventScroll: true }));
+    const { promise, waiter } = this.pending();
+    const onSend = () => { el.sent.textContent = card.sending; this.cue('bells'); };
+    const onCopy = async () => {
+      let ok = true;
+      try { await navigator.clipboard.writeText(text); } catch { ok = false; }
+      el.sent.textContent = ok ? card.copied : card.copyFailed;
+      if (ok) this.cue('select');
+    };
+    const onSwitch = () => { this.flag('delivered', false); this.cue('select'); waiter.resolve('switch'); };
+    el.send.addEventListener('click', onSend);
+    el.copyPrayer.addEventListener('click', onCopy);
+    el.switch.addEventListener('click', onSwitch);
+    const cleanup = () => {
+      stopFocus();
+      el.send.removeEventListener('click', onSend);
+      el.copyPrayer.removeEventListener('click', onCopy);
+      el.switch.removeEventListener('click', onSwitch);
+    };
+    promise.then(cleanup, cleanup);
+    return promise;
+  }
+
   // ---------- Input ----------
 
   tap() {
@@ -501,7 +581,15 @@ export class Director {
   }
 
   bind() {
-    const { dialogue, hold, cake, progress } = this.el;
+    const { dialogue, hold, cake, progress, set, choices } = this.el;
+    // The sheet, the box and the candles on stage do the same as the buttons under them.
+    set.addEventListener('click', event => {
+      const id = event.target.closest('[data-tap]')?.dataset.tap;
+      if (!this.typing?.choices?.some(choice => choice.id === id)) return;
+      const button = choices.querySelector(`[data-id="${id}"]`);
+      if (button) button.click();
+      else this.advance();
+    });
     dialogue.addEventListener('click', event => {
       if (event.target.closest('button')) return;
       this.advance();
@@ -526,7 +614,7 @@ export class Director {
         // Holding Space down auto-repeats; only real presses count as taps.
         if (this.body.dataset.mode === 'finger') { if (!event.repeat) this.tap(); }
         else this.holding.key = true;
-      } else if ((event.code === 'Space' || event.code === 'Enter') && !event.target.closest?.('button')) {
+      } else if ((event.code === 'Space' || event.code === 'Enter') && !event.target.closest?.('button, a')) {
         if (!this.el.dialogue.hidden) { event.preventDefault(); this.advance(); }
       }
     });
