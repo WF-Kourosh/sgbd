@@ -68,6 +68,14 @@ test('each candle delivers its own weekend, with its own reaction', async () => 
   }
 });
 
+test('he can try a candle after all', async () => {
+  const d = fakeDirector('mox', 'feb');
+  await risen(d, copy);
+  assert.deepEqual(d.delivered(), ['mox', 'feb']);
+  const last = d.log.findLastIndex(([n, s]) => n === 'scene' && s === 'choice');
+  assert.ok(d.log.findLastIndex(([n, f, on]) => n === 'flag' && f === 'lit-mox' && on === false) < last);
+});
+
 test('Silvio can change his mind, and only the last candle stays lit', async () => {
   const d = fakeDirector('jan', 'feb');
   await risen(d, copy);
@@ -75,6 +83,30 @@ test('Silvio can change his mind, and only the last candle stays lit', async () 
   const last = d.log.findLastIndex(([n, s]) => n === 'scene' && s === 'choice');
   assert.ok(d.log.findLastIndex(([n, f, on]) => n === 'flag' && f === 'lit-jan' && on === false) < last);
   assert.ok(d.log.findLastIndex(([n, f, on]) => n === 'flag' && f === 'lit-feb' && on === undefined) > last);
+});
+
+test('if neither weekend works he can say so, without a candle', async () => {
+  const d = fakeDirector('mox');
+  await risen(d, copy);
+  assert.deepEqual(d.delivered(), ['mox']);
+  assert.ok(!d.log.some(([n, cue]) => n === 'cue' && cue === 'match'));
+  assert.ok(d.log.some(([n, t]) => n === 'announce' && t === k.announcements.unlit));
+  for (const line of k.neither.reaction) assert.ok(d.said().includes(line));
+  const [, , choices] = d.log.find(([n, line]) => n === 'say' && line === k.choose);
+  assert.deepEqual(choices.map(c => !!c.minor), [false, false, true], 'the way out is the small print');
+});
+
+test('the message for neither names both weekends and promises no other', () => {
+  const text = prayer(k.neither, k.prayer);
+  for (const { label } of k.weekends) assert.ok(text.includes(label), label);
+  assert.doesNotMatch(text, /lit the candle|see you/i);
+  assert.equal(new URL(whatsapp(text)).searchParams.get('text'), text);
+});
+
+test('the card for neither only replaces words the card has', () => {
+  for (const key of Object.keys(k.neither.card)) assert.ok(key in k.card, key);
+  assert.equal(k.card.progress, 100);
+  assert.equal(k.neither.card.progress, 99);
 });
 
 test('both weekends run from a Saturday to a Sunday, and the labels match the dates', () => {
@@ -136,7 +168,7 @@ test('no email address is published with the site', () => {
 test('every flag the screenplay raises is cleared on replay', async () => {
   const director = readFileSync(new URL('../js/director.mjs', import.meta.url), 'utf8');
   const flags = new Set();
-  for (const id of ['jan', 'feb']) {
+  for (const id of ['jan', 'feb', 'mox']) {
     const d = fakeDirector(id);
     await risen(d, copy);
     for (const [n, flag] of d.log) if (n === 'flag') flags.add(flag);

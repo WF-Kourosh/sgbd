@@ -90,6 +90,30 @@ export const koeln = {
       ],
     },
   ],
+  // The way out, in small print: no candle, and a message that promises no other date.
+  // Whatever its card says replaces the card below.
+  neither: {
+    id: 'mox',
+    label: 'Neither works? Pray harder.',
+    minor: true,
+    stamp: ['MOX', 'SOON(ISH)'],
+    cue: 'stall',
+    banner: 'MOX…',
+    reaction: [
+      { who: J, text: 'Neither? Bold.', sub: 'I rose from the dead to make this work.', mood: 'worried' },
+      { who: J, text: 'Fine. I do miracles.', sub: 'Send word, and we’ll talk.' },
+    ],
+    prayer: '🕯️ Dear Jesus & friends, neither candle works for me (30–31 January or 6–7 February 2027). Is there another miracle? Amen. Silvio XXXIII',
+    card: {
+      title: 'WORK ORDER #XXXIII · FAST ERLEDIGT',
+      eyebrow: '✦ OPUS PAENE PERFECTUM ✦',
+      heading: 'Miracle pending.',
+      switch: 'Try a candle after all',
+      motto: 'Et kütt wie et kütt.',
+      mottoNote: 'Kölsches Grundgesetz, Art. 2: it comes as it comes.',
+      progress: 99,
+    },
+  },
 
   card: {
     title: 'WORK ORDER #XXXIII · ERLEDIGT',
@@ -106,6 +130,7 @@ export const koeln = {
     switch: 'Light the other candle',
     motto: 'Et hätt noch immer jot jejange.',
     mottoNote: 'Kölsches Grundgesetz, Art. 3: it has always turned out fine.',
+    progress: 100,
   },
   prayer: '🕯️ Dear Jesus & friends, I lit the candle for {weekend}. See you in Köln! Amen. Silvio XXXIII',
 
@@ -115,5 +140,6 @@ export const koeln = {
     risen: 'The rubble flies off and Jesus is alive again.',
     dom: 'The scaffolding falls and Cologne Cathedral is standing behind Jesus.',
     lit: 'You lit the candle for',
+    unlit: 'No candle is lit, and the windows of the Dom go dark.',
   },
 };

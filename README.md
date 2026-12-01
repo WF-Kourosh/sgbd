@@ -10,7 +10,7 @@ is a work order: *Miracle under construction.*
 **Part II** picks up from there and is what the site opens on. After 3 German business days he is risen, the
 scaffold drops and Cologne Cathedral is standing behind him: the present is waiting in Köln. Silvio lights
 one of two candles, one per weekend (30.–31.01. or 06.–07.02.2027), gets a beer coaster with his date on it
-and sends his answer as a prayer. Part I is one tap away on the start screen and at the end.
+and sends his answer as a prayer. If he can make neither, the small print lets him say so. Part I is one tap away on the start screen and at the end.
 
 ### How the answer gets back
 
@@ -19,7 +19,7 @@ gets it; **Copy prayer** puts the same text on the clipboard. The link has no ph
 email address, because this repository is public. A test keeps it that way.
 
 To change a weekend, edit `weekends` in `js/koeln.mjs`. The no-JavaScript line at the bottom of `index.html` is
-the only other place; a test fails if the two disagree.
+the only other place, apart from the message for "neither" just below the weekends. Tests fail if they disagree.
 
 ## Preview locally
 
