@@ -15,7 +15,7 @@ const BUZZ = {
   match: 25, clink: [15, 60, 15], alaaf: [60, 60, 60, 60, 160],
 };
 const FLAGS = ['eyes-closed', 'wind-1', 'wind-2', 'wind-3', 'buried', 'dead', 'installing', 'stalled', 'coined', 'lights-out', 'lux', 'ufo-pass', 'winking', 'talking', 'blowing', 'holding', 'straining', 'nudge', 'typing', 'finished',
-  'part-two', 'rumbling', 'crew', 'unveiled', 'crowned', 'gift-open', 'racked', 'lit-jan', 'lit-feb', 'reacting', 'delivered'];
+  'part-two', 'rumbling', 'crew', 'unveiled', 'crowned', 'gift-open', 'racked', 'lit-jan', 'lit-feb', 'lit-mox', 'reacting', 'delivered'];
 
 export class Director {
   constructor({ sound, mic, copy, debug = false, speed = 1 }) {
@@ -38,6 +38,7 @@ export class Director {
       marquee: [$('marquee-title'), $('marquee-sub')], ticker: $('ticker'), delays: $('delays'), set: $('set'),
       stampDays: $('stamp-days'), stampMonth: $('stamp-month'), prayer: $('prayer-text'), send: $('send-prayer'),
       sent: $('sent'), copyPrayer: $('copy-prayer'), switch: $('switch-candle'),
+      pickup: document.querySelector('.pickup'), done: $('done'),
     };
     this.el.ticker.dataset.one = this.el.ticker.textContent;
     for (const el of this.el.marquee) el.dataset.one = el.textContent;
@@ -269,6 +270,7 @@ export class Director {
             note.textContent = choice.note;
             button.append(note);
           }
+          button.classList.toggle('minor', !!choice.minor);
           button.dataset.id = choice.id;
           button.addEventListener('click', () => { this.cue('select'); waiter.resolve(choice.id); }, { once: true });
           return button;
@@ -532,20 +534,25 @@ export class Director {
     this.el.delays.append(item);
   }
 
-  // The coaster with his weekend on it. Resolves with 'switch' if he wants the other candle.
-  deliver(weekend) {
+  // The coaster with his answer on it. Resolves with 'switch' if he changes his mind.
+  deliver(pick) {
     const el = this.el;
-    const { card, prayer: template } = this.copy.koeln;
-    const text = prayer(weekend, template);
+    const { card: base, prayer: template } = this.copy.koeln;
+    const card = { ...base, ...pick.card };
+    const text = prayer(pick, template);
+    for (const item of el.pickup.querySelectorAll('[data-copy^="koeln.card."]')) item.textContent = card[item.dataset.copy.split('.').pop()];
+    el.done.style.setProperty('--done', `${card.progress}%`);
+    el.done.setAttribute('aria-label', `${card.progress}% done`);
+    el.done.querySelector('b').textContent = `${card.progress}%`;
     this.quiet();
     this.scene('pickup');
     this.flag('delivered');
-    [el.stampDays.textContent, el.stampMonth.textContent] = weekend.stamp;
+    [el.stampDays.textContent, el.stampMonth.textContent] = pick.stamp;
     el.prayer.textContent = text;
     el.send.href = whatsapp(text);
     el.sent.textContent = '';
     this.announce(card.heading);
-    this.cue('coin');
+    this.cue(card.progress === 100 ? 'coin' : 'nein');
     const stopFocus = this.after(1400, () => el.send.focus({ preventScroll: true }));
     const { promise, waiter } = this.pending();
     const onSend = () => { el.sent.textContent = card.sending; this.cue('bells'); };

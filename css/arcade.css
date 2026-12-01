@@ -399,6 +399,7 @@ button:disabled { cursor: default; }
 .unveiled .dom, [data-scene='dom'] .dom { opacity: 1; }
 .unveiled .dom-window { fill: #ffd94a; }
 .lit-feb.reacting .dom-window { animation: disco 2.4s steps(1) infinite; }
+.unveiled.lit-mox:not(.delivered) .dom-window { fill: #170b4d; transition: fill .5s; }
 
 /* The sheet over the scaffold. It drops when the foreman says so. */
 .shroud { left: 50%; bottom: 0; width: min(116cqw, 76cqh); height: 97cqh; translate: -50% 0; opacity: 0; transform: translateY(-110%); transition: transform 1.2s cubic-bezier(.3, 1.1, .5, 1), opacity .1s; background: repeating-linear-gradient(90deg, #0000 0 58px, #ffb000 58px 64px), repeating-linear-gradient(0deg, #0000 0 58px, #ffb000 58px 64px), repeating-linear-gradient(100deg, #d9d3ea 0 22px, #bdb3da 22px 44px); border: 5px solid var(--line); }
@@ -436,7 +437,7 @@ button:disabled { cursor: default; }
 .rack svg { display: block; width: 100%; height: auto; overflow: visible; }
 .part-two.racked .rack { opacity: 1; transform: none; }
 .part-two[data-scene='choice'] .rack { pointer-events: auto; }
-.part-two[data-scene='choice']:not(.lit-jan):not(.lit-feb) .votive { cursor: pointer; }
+.part-two[data-scene='choice']:not(.lit-jan):not(.lit-feb):not(.lit-mox) .votive { cursor: pointer; }
 .part-two .gift { transition: transform .6s, opacity .4s; }
 .votive-flame { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(0); opacity: 0; transition: transform .5s cubic-bezier(.3, 1.9, .5, 1), opacity .2s; }
 .votive-glow { opacity: 0; transition: opacity .5s; }
@@ -446,6 +447,7 @@ button:disabled { cursor: default; }
 .part-two :is(.jesus, .worker, .table, .dom, .crowns, .kranz, .marquee, .bunting, .dust) { pointer-events: none; }
 /* Two weekends, same weight: neither should look like the way out. */
 [data-scene='choice'] .choice { background: var(--yellow); border-color: #fff5ad; }
+[data-scene='choice'] .choice.minor { flex-basis: 100%; min-height: 36px; margin: -2px 0 -8px; padding: 4px; background: none; border: 0; box-shadow: none; color: #c8c0ff; font-size: 13px; font-weight: 700; text-transform: none; text-decoration: underline; }
 .part-two:has(.choice[data-id='pull']) .shroud, .part-two:has(.choice[data-id='open']) .gift { cursor: pointer; }
 .choice small { display: block; margin-top: 3px; font-size: 11px; font-weight: 700; text-transform: none; }
 
@@ -472,7 +474,7 @@ button:disabled { cursor: default; }
 .coaster-tally i { width: 2px; height: 14px; background: #444; rotate: 8deg; }
 .coaster-tally i:nth-child(2) { rotate: -4deg; }
 .progress-bar.full { position: relative; height: 22px; margin-bottom: 10px; }
-.progress-bar.full i { width: 100%; background: repeating-linear-gradient(90deg, #1fb141 0 12px, #179034 12px 16px); }
+.progress-bar.full i { width: var(--done, 100%); background: repeating-linear-gradient(90deg, #1fb141 0 12px, #179034 12px 16px); }
 .delivered .progress-bar.full i { animation: fill-up 2s .6s steps(12) backwards; }
 .progress-bar.full b { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 12px; text-shadow: 1px 1px #000; }
 .ask { margin: 0 0 6px; font-size: 14px; font-weight: 900; color: #8a006e; }
@@ -491,7 +493,7 @@ button:disabled { cursor: default; }
 @container stage (max-width: 859px), stage (max-aspect-ratio: 1.15) {
   .delivered .set { translate: 0 -30%; }
   /* The question needs a tall box, so the candles move up out of its way. */
-  .part-two[data-scene='choice']:not(.reacting) .set { translate: 0 -64px; }
+  .part-two[data-scene='choice']:not(.reacting) .set { translate: 0 -100px; }
   .delivered .pickup { max-height: 76%; }
 }
 

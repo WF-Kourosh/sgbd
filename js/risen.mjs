@@ -12,10 +12,10 @@ export async function risen(d, c) {
   await dom(d, k);
   await kings(d, k);
   await present(d, k);
-  let weekend;
+  let pick;
   do {
-    weekend = await choose(d, k);
-  } while (await d.deliver(weekend) === 'switch');
+    pick = await choose(d, k);
+  } while (await d.deliver(pick) === 'switch');
 }
 
 // Picks up where the birthday ended: Jesus is under the stage and the three days keep growing.
@@ -94,23 +94,25 @@ export async function present(d, k) {
   }
 }
 
-// Returns the weekend whose candle he lit.
+// Returns the weekend whose candle he lit, or `neither`.
 export async function choose(d, k) {
-  for (const { id } of k.weekends) d.flag(`lit-${id}`, false);
+  const options = [...k.weekends, k.neither];
+  for (const { id } of options) d.flag(`lit-${id}`, false);
   d.flag('reacting', false);
   d.scene('choice');
   d.flag('racked');
-  const choices = k.weekends.map(({ id, label, note }) => ({ id, label, note }));
+  const choices = options.map(({ id, label, note, minor }) => ({ id, label, note, minor }));
   const id = await d.say(k.choose, { choices });
-  const weekend = k.weekends.find(w => w.id === id);
+  const pick = options.find(option => option.id === id);
+  const lit = pick !== k.neither;
   d.quiet();
   d.flag(`lit-${id}`);
-  d.cue('match');
-  d.announce(`${k.announcements.lit} ${weekend.full}.`);
+  d.cue(lit ? 'match' : 'switch');
+  d.announce(lit ? `${k.announcements.lit} ${pick.full}.` : k.announcements.unlit);
   await d.wait(1200);
   d.flag('reacting');
-  d.cue(weekend.cue);
-  d.banner(weekend.banner);
-  for (const line of weekend.reaction) await d.say(line);
-  return weekend;
+  d.cue(pick.cue);
+  d.banner(pick.banner);
+  for (const line of pick.reaction) await d.say(line);
+  return pick;
 }
